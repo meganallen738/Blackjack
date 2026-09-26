@@ -133,7 +133,7 @@ int playBlackjack (int *chipCount, int playerBet) {
         playerCount -= 10;
         playerAces--;
     }
-    
+    // Deal 2 cards to dealer.
     for (int i = 0; i < 2; i++) {
         dealerHand[dealerCards] = drawCard();
         dealerCards++;
@@ -167,8 +167,6 @@ int playBlackjack (int *chipCount, int playerBet) {
     }
 
     printf("====================================================================\n");
-    // Deal 2 cards to dealer.
-    
     dealerCountHiddenCard += getCardValue(dealerHand[1]);
     printf("Dealer's Hand: \n");
     printDealersCards(dealerCards, dealerHand, 1);
@@ -181,7 +179,7 @@ int playBlackjack (int *chipCount, int playerBet) {
     char decision[8];
     scanf("%7s", decision);
     
-    while(strcmp(decision, "HIT") == 0) {
+    while(strcmp(decision, "HIT") == 0 || strcmp(decision, "hit") == 0) {
         playerHand[playerCards] = drawCard();
         int val = getCardValue(playerHand[playerCards]);
         playerCount += val;
@@ -209,25 +207,50 @@ int playBlackjack (int *chipCount, int playerBet) {
             break;
         }
         else if (playerCount == 21) {
-            printf("\nBlackjack!\n\n");
-            printf("Checking for dealer Blackjack...\n\n");
+            printf("\n21!\n\n");
+            printf("It's the dealer's turn now.\n\nRevealing their hidden card...\n\n");
             printf("====================================================================\n");
             printf("Dealer's Hand:\n");
             printDealersCards(dealerCards, dealerHand, 0);
             printf("\n");
+            printf("Dealer's Total: %d\n", dealerCount);
+            printf("====================================================================\n");
+            
+            while (dealerCount < 17) {
+            dealerHand[dealerCards] = drawCard();
+            dealerCards++;
+            if (getCardValue(dealerHand[dealerCards-1]) == 11) {
+                dealerAces++;
+            }
+            dealerCount += getCardValue(dealerHand[dealerCards-1]);
+            if (dealerCount > 21 && dealerAces > 0) {
+                dealerCount -= 10;
+                dealerAces--;
+            }
+            printf("Dealer drew: \n");
+            printf("  _____  \n");
+            printf(" |     | \n");
+            printf("   %s  \n", dealerHand[dealerCards-1]);
+            printf(" |_____|\n");
             printf("\nDealer's Total: %d\n", dealerCount);
             printf("====================================================================\n");
-            if (dealerCount != 21) {
+            }
+            
+            if (dealerCount > 21) {
+                (*chipCount) += playerBet;
+                printf("\nDealer Busts!\n\nYou Win!\n\n");
+                printf("Chip Count: %d\n\n", *chipCount);
+                printf("====================================================================\n");
+            } else if (playerCount > dealerCount) {
                 (*chipCount) += playerBet;
                 printf("\nYou Win!\n\n");
                 printf("Chip Count: %d\n\n", *chipCount);
                 printf("====================================================================\n");
-                return 0;
-            } else if (dealerCount < 21) {
-                printf("\nPush. Better Luck Next time.\n\n");
+            }
+            else {
+                printf("\nPush, no winner!\n\n");
                 printf("Chip Count: %d\n\n", *chipCount);
                 printf("====================================================================\n");
-                return 0;
             }
             break;
         }
@@ -235,7 +258,7 @@ int playBlackjack (int *chipCount, int playerBet) {
         printf("\nNow would you like to HIT or STAND? ");
         scanf("%7s", decision);
     }
-    if (strcmp(decision, "STAND") == 0) {
+    if (strcmp(decision, "STAND") == 0 || strcmp(decision, "stand") == 0) {
         printf("\nYou chose to stand.\n\nIt's the dealer's turn now.\n\nRevealing their hidden card...\n\n");
         printf("====================================================================\n");
         printf("Dealer's Hand:\n");
@@ -255,10 +278,10 @@ int playBlackjack (int *chipCount, int playerBet) {
                 dealerAces--;
             }
             printf("Dealer drew: \n");
-            printf("   _____  \n");
-            printf("  |     | \n");
-            printf("    %s  \n", dealerHand[dealerCards-1]);
-            printf("  |_____|\n");
+            printf("  _____  \n");
+            printf(" |     | \n");
+            printf("   %s  \n", dealerHand[dealerCards-1]);
+            printf(" |_____|\n");
             printf("\nDealer's Total: %d\n", dealerCount);
             printf("====================================================================\n");
         }
@@ -338,7 +361,7 @@ int main (void) {
         printf("Please enter the amount of your bet: ");
         scanf("%d", &playerBet);
         while (playerBet > chipCount) {
-            printf("\nYou cannot bet more than you have. Please enter a valid amount: ");
+            printf("\nYou cannot bet more chips than you have. You currently have %d chips.\nPlease enter a valid amount: ", chipCount);
             scanf("%d", &playerBet);
         }
         printf("\n====================================================================\n");
