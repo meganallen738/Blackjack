@@ -89,6 +89,22 @@ void printDealersCards (int dealerCards, char *dealerHand[], int hideFirstCard) 
         printf("\n");
 }
 
+void doubleDown(int *playerCards, char *playerHand[], int *playerCount, int *playerAces) {
+    playerHand[*playerCards] = drawCard();
+    int val = getCardValue(playerHand[*playerCards]);
+        *playerCount += val;
+        if (val == 11) {
+            (*playerAces)++;
+        }
+        if (*playerCount > 21 && *playerAces > 0) {
+            // If a player goes over and the ace is currently valued at 11, go down to 1.
+            *playerCount -= 10;
+            *playerAces--;
+        }
+        (*playerCards)++; 
+    
+}
+
 /**
  * @brief Play a hand of blackjack, updating the chip count based on the bet.
  * @param chipCount A pointer to the variable which holds how many chips the player has.
@@ -173,11 +189,37 @@ int playBlackjack (int *chipCount, int playerBet) {
     printf("\n");
     printf("Dealer's Total: %d\n", dealerCountHiddenCard);
     printf("====================================================================\n");
-    printf("\nIt's your turn!\n\nDo you want to HIT or STAND? ");
+    //printf("\nIt's your turn!\n\nDo you want to HIT or STAND? ");
     
+    int didDoubleDown = 0;
+    if (playerCount == 9 || playerCount == 10 || playerCount == 11) {
+        char doubleDownChoice = 'y';
+        printf("Do you want to Double Down? Double your bet to receive one more card! (Y/N)\n");
+        scanf(" %c", &doubleDownChoice);
+        if (doubleDownChoice == 'y' || doubleDownChoice == 'Y') {
+            didDoubleDown = 1;
+            playerBet *= 2;
+            doubleDown(&playerCards, playerHand, &playerCount, &playerAces);
+            printf("\nYou doubled down!\n");
+            printf("\nYour bet for this hand is now %d chips!\n", playerBet);
+            printf("====================================================================\n");
+            printf("Player's Hand:\n");
+            printPlayerCards(playerCards, playerHand);
+            printf("\nPlayer's Total: %d\n", playerCount);
+            printf("====================================================================\n");
+        } else { 
+            printf("\nIt's your turn!\n\nDo you want to HIT or STAND? ");
+        }
+    } else {
+        printf("\nIt's your turn!\n\nDo you want to HIT or STAND? ");
+    }
 
     char decision[8];
-    scanf("%7s", decision);
+    if (didDoubleDown) {
+        strcpy(decision, "STAND");
+    } else {
+        scanf("%7s", decision);
+    }
     
     while(strcmp(decision, "HIT") == 0 || strcmp(decision, "hit") == 0) {
         playerHand[playerCards] = drawCard();
@@ -259,7 +301,7 @@ int playBlackjack (int *chipCount, int playerBet) {
         scanf("%7s", decision);
     }
     if (strcmp(decision, "STAND") == 0 || strcmp(decision, "stand") == 0) {
-        printf("\nYou chose to stand.\n\nIt's the dealer's turn now.\n\nRevealing their hidden card...\n\n");
+        printf("\nIt's the dealer's turn now.\n\nRevealing their hidden card...\n\n");
         printf("====================================================================\n");
         printf("Dealer's Hand:\n");
         printDealersCards(dealerCards, dealerHand, 0);
