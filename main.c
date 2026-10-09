@@ -7,13 +7,14 @@
 #endif
 
 char* cardDeck[52];
+int cardCount=0;
 char* ranks[13] = {
     "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"
 };
 int values[13] = {11, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10};
 char* suits[4] = {
     "♥", "♠", "♣", "♦"
-};
+};    
 
 /**
  * @brief Calculate the value of a given card.
@@ -61,7 +62,8 @@ void printPlayerCards (int playerCards, char *playerHand[]) {
 }
 /**
 *@brief Shuffle the deck using the Fisher-Yates alrogithm.
-*param 
+*@param deck An array that points to the card text.
+*@param The number of cards in the deck.
 */
 void deckshuffle(char *deck[], int size){
     for (int i = size-1 ; i>0; i--){
@@ -123,9 +125,8 @@ void doubleDown(int *playerCards, char *playerHand[], int *playerCount, int *pla
 */
 int playBlackjack (int *chipCount, int playerBet) {
     // Initialize the random number generator for unique games.
-    srand(time(NULL));
     int deckIndex = 0;
-  
+    int cardCount=0;
     // Generate the deck.
     for (int suit = 0; suit < 4; suit++) {
         for (int card = 0; card < 13; card++) {
@@ -135,7 +136,8 @@ int playBlackjack (int *chipCount, int playerBet) {
             deckIndex++;
         }
     }
-
+    deckshuffle(cardDeck,52);
+    
     char* playerHand[10];
     int playerCount = 0;
     int playerCards = 0;
@@ -371,6 +373,7 @@ int main (void) {
     char playAgain = 'y';
     int chipCount;
     int playerBet;
+    srand(time(NULL));
 
     // Set console output to UTF-8 so Unicode characters (♠ ♥ ♦ ♣) display correctly
     // LINK https://stackoverflow.com/questions/10882277/properly-print-utf8-characters-in-windows-console
