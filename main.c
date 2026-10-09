@@ -194,7 +194,7 @@ int playBlackjack (int *chipCount, int playerBet) {
     int didDoubleDown = 0;
     if (playerCount == 9 || playerCount == 10 || playerCount == 11) {
         char doubleDownChoice = 'y';
-        printf("Do you want to Double Down? Double your bet to receive one more card! (Y/N)\n");
+        printf("On this hand you should double down!\n\nDo you want to double your bet and receive one more card! (Y/N): ");
         scanf(" %c", &doubleDownChoice);
         if (doubleDownChoice == 'y' || doubleDownChoice == 'Y') {
             didDoubleDown = 1;
