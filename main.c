@@ -118,6 +118,28 @@ void doubleDown(int *playerCards, char *playerHand[], int *playerCount, int *pla
     
 }
 
+void dealerTurnLogic (int *dealerCount, char *dealerHand[], int *dealerAces, int *dealerCards) {
+    while (*dealerCount < 17) {
+            dealerHand[*dealerCards] = drawCard();
+            dealerCards++;
+            if (getCardValue(dealerHand[*dealerCards-1]) == 11) {
+                dealerAces++;
+            }
+            dealerCount += getCardValue(dealerHand[*dealerCards-1]);
+            if (*dealerCount > 21 && dealerAces > 0) {
+                dealerCount -= 10;
+                dealerAces--;
+            }
+            printf("Dealer drew: \n");
+            printf("  _____  \n");
+            printf(" |     | \n");
+            printf("   %s  \n", dealerHand[*dealerCards-1]);
+            printf(" |_____|\n");
+            printf("\nDealer's Total: %d\n", dealerCount);
+            printf("====================================================================\n");
+            }
+}
+
 /**
  * @brief Play a hand of blackjack, updating the chip count based on the bet.
  * @param chipCount A pointer to the variable which holds how many chips the player has.
@@ -270,26 +292,7 @@ int playBlackjack (int *chipCount, int playerBet) {
             printf("\n");
             printf("Dealer's Total: %d\n", dealerCount);
             printf("====================================================================\n");
-            
-            while (dealerCount < 17) {
-            dealerHand[dealerCards] = drawCard();
-            dealerCards++;
-            if (getCardValue(dealerHand[dealerCards-1]) == 11) {
-                dealerAces++;
-            }
-            dealerCount += getCardValue(dealerHand[dealerCards-1]);
-            if (dealerCount > 21 && dealerAces > 0) {
-                dealerCount -= 10;
-                dealerAces--;
-            }
-            printf("Dealer drew: \n");
-            printf("  _____  \n");
-            printf(" |     | \n");
-            printf("   %s  \n", dealerHand[dealerCards-1]);
-            printf(" |_____|\n");
-            printf("\nDealer's Total: %d\n", dealerCount);
-            printf("====================================================================\n");
-            }
+            dealerTurnLogic(&dealerCount, dealerHand, &dealerAces, &dealerCards);
             
             if (dealerCount > 21) {
                 (*chipCount) += playerBet;
@@ -320,26 +323,7 @@ int playBlackjack (int *chipCount, int playerBet) {
         printDealersCards(dealerCards, dealerHand, 0);
         printf("\nDealer's Total: %d\n", dealerCount);
         printf("====================================================================\n");
-        
-        while (dealerCount < 17) {
-            dealerHand[dealerCards] = drawCard();
-            dealerCards++;
-            if (getCardValue(dealerHand[dealerCards-1]) == 11) {
-                dealerAces++;
-            }
-            dealerCount += getCardValue(dealerHand[dealerCards-1]);
-            if (dealerCount > 21 && dealerAces > 0) {
-                dealerCount -= 10;
-                dealerAces--;
-            }
-            printf("Dealer drew: \n");
-            printf("  _____  \n");
-            printf(" |     | \n");
-            printf("   %s  \n", dealerHand[dealerCards-1]);
-            printf(" |_____|\n");
-            printf("\nDealer's Total: %d\n", dealerCount);
-            printf("====================================================================\n");
-        }
+        dealerTurnLogic(&dealerCount, dealerHand, &dealerAces, &dealerCards);
         
         if (dealerCount > 21) {
             (*chipCount) += playerBet;
