@@ -59,7 +59,18 @@ void printPlayerCards (int playerCards, char *playerHand[]) {
         }
         printf("\n");
 }
-
+/**
+*@brief Shuffle the deck using the Fisher-Yates alrogithm.
+*param 
+*/
+void deckshuffle(char *deck[], int size){
+    for (int i = size-1 ; i>0; i--){
+        int j rand()%(i+1);
+        char *temp=deck[i];
+        deck[i] = deck[j];
+        deck[j]=temp;
+    } 
+}
 /**
  * @brief Print the dealer's cards, optionally hiding the first one.
  * @param dealerCards The number of cards that the dealer has.
