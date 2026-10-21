@@ -29,12 +29,28 @@ int getCardValue(char* card) {
     }
     return 0;
 }
-
+/**
+*@brief Shuffle the deck using the Fisher-Yates alrogithm.
+*@param deck An array that points to the card text.
+*@param The number of cards in the deck.
+*/
+void deckshuffle(char *deck[], int size){
+    for (int i = size-1 ; i>0; i--){
+        int j = rand()%(i+1);
+        char *temp=deck[i];
+        deck[i] = deck[j];
+        deck[j]=temp;
+    } 
+}
 /**
  * @brief Draw the next card from the shuffled deck.
  * @return A pointer to the drawn card.
 */
 char* drawCard(void) {
+    if (cardCount>=52){
+        deckshuffle(cardDeck,52);
+        cardCount=0;
+    }
     char* card=cardDeck[cardCount];
     cardCount++;
     return card;
@@ -63,19 +79,6 @@ void printPlayerCards (int playerCards, char *playerHand[]) {
             printf(" |_____|  ");
         }
         printf("\n");
-}
-/**
-*@brief Shuffle the deck using the Fisher-Yates alrogithm.
-*@param deck An array that points to the card text.
-*@param The number of cards in the deck.
-*/
-void deckshuffle(char *deck[], int size){
-    for (int i = size-1 ; i>0; i--){
-        int j = rand()%(i+1);
-        char *temp=deck[i];
-        deck[i] = deck[j];
-        deck[j]=temp;
-    } 
 }
 /**
  * @brief Print the dealer's cards, optionally hiding the first one.
@@ -198,7 +201,7 @@ void insurance(char* dealerHand[], int playerBet, int* chipCount) {
 int playBlackjack (int *chipCount, int playerBet) {
     // Initialize the random number generator for unique games.
     int deckIndex = 0;
-    int cardCount=0;
+    cardCount=0;
     // Generate the deck.
     for (int suit = 0; suit < 4; suit++) {
         for (int card = 0; card < 13; card++) {
@@ -459,6 +462,11 @@ int main (void) {
 
         // Pass a pointer to the chip count so that it can be modified from the main function.
         playBlackjack(&chipCount, playerBet);
+        //Free memory for all 52 cards.
+        for (int i=0 ; i<52; i++){
+            free(cardDeck[i]);
+            cardDeck[i]=NULL;
+        }
         if (chipCount > 0) {
             printf("Do you want to play again (Y/N)? ");
             scanf(" %c", &playAgain);
