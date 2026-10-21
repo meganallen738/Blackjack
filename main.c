@@ -67,7 +67,7 @@ void printPlayerCards (int playerCards, char *playerHand[]) {
 */
 void deckshuffle(char *deck[], int size){
     for (int i = size-1 ; i>0; i--){
-        int j rand()%(i+1);
+        int j = rand()%(i+1);
         char *temp=deck[i];
         deck[i] = deck[j];
         deck[j]=temp;
@@ -102,42 +102,104 @@ void printDealersCards (int dealerCards, char *dealerHand[], int hideFirstCard) 
         printf("\n");
 }
 
+/**
+ * @brief Handle the logic for when a player doubles down.
+ * @param playerCards A pointer to the number of cards in the player's hand. Will be modified.
+ * @param playerHand An array of the player's cards. Will be modified.
+ * @param playerCount A pointer to the player's total card value. Will be modified.
+ * @param playerAces A pointer to the number of aces in the player's hand. Will be modified.    
+ */
 void doubleDown(int *playerCards, char *playerHand[], int *playerCount, int *playerAces) {
     playerHand[*playerCards] = drawCard();
     int val = getCardValue(playerHand[*playerCards]);
-        *playerCount += val;
-        if (val == 11) {
-            (*playerAces)++;
-        }
-        if (*playerCount > 21 && *playerAces > 0) {
-            // If a player goes over and the ace is currently valued at 11, go down to 1.
-            *playerCount -= 10;
-            *playerAces--;
-        }
-        (*playerCards)++; 
-    
+    *playerCount += val;
+    if (val == 11) {
+        (*playerAces)++;
+    }
+    if (*playerCount > 21 && *playerAces > 0) {
+        // If a player goes over and the ace is currently valued at 11, go down to 1.
+        *playerCount -= 10;
+        (*playerAces)--;
+    }
+    (*playerCards)++;
 }
 
+/**
+ * @brief Handle the logic for the dealer's turn.
+ * @param dealerCount A pointer to the dealer's total card value. Will be modified.
+ * @param dealerHand An array of the dealer's cards. Will be modified.
+ * @param dealerAces A pointer to the number of aces in the dealer's hand. Will be modified.
+ * @param dealerCards A pointer to the number of cards in the dealer's hand. Will be modified.
+ */
 void dealerTurnLogic (int *dealerCount, char *dealerHand[], int *dealerAces, int *dealerCards) {
     while (*dealerCount < 17) {
-            dealerHand[*dealerCards] = drawCard();
-            dealerCards++;
-            if (getCardValue(dealerHand[*dealerCards-1]) == 11) {
-                dealerAces++;
+        dealerHand[*dealerCards] = drawCard();
+        (*dealerCards)++;
+        if (getCardValue(dealerHand[*dealerCards-1]) == 11) {
+            (*dealerAces)++;
+        }
+        *dealerCount += getCardValue(dealerHand[*dealerCards-1]);
+        if (*dealerCount > 21 && *dealerAces > 0) {
+            *dealerCount -= 10;
+            (*dealerAces)--;
+        }
+        printf("Dealer drew: \n");
+        printf("  _____  \n");
+        printf(" |     | \n");
+        printf("   %s  \n", dealerHand[*dealerCards-1]);
+        printf(" |_____|\n");
+        printf("\nDealer's Total: %d\n", *dealerCount);
+        printf("====================================================================\n");
+    }
+}
+
+/**
+ * @brief Handle the insurance side-bet logic
+ * @param dealerHand An array of length 2 with the dealers cards
+ * @param playerBet The amount that the player originally bet on the hand.
+ * @param chipCount The number of chips that the player has. Will be modified.
+*/
+void insurance(char* dealerHand[], int playerBet, int* chipCount) {
+    if (dealerHand[1][0] == 'A') {
+        // If the visible dealer card is an ace, open an insurance side-bet.
+        int sideBet = 0;
+        char doSideBet;
+        printf("Would you like to place an insurance side-bet? (y/N): ");
+        scanf(" %c", &doSideBet);
+        if (doSideBet == 'y' || doSideBet == 'Y') {
+            do {
+                printf("How much do you want to bet? ");
+                scanf(" %d", &sideBet);
+                if (sideBet < 0) {
+                    printf("Amount must be positive!\n");
+                    sideBet = -1;
+                }
+                else if (sideBet > *chipCount-playerBet) {
+                    printf("You don't have enough chips for that bet (%d)!\n", *chipCount);
+                    sideBet = -1;
+                }
+                else if (sideBet > playerBet/2) {
+                    printf("You can bet at most half of your original wager (%d)!\n", playerBet);
+                    sideBet = -1;
+                }
+            } while (sideBet < 0); // sideBet is also set to -1 when invalid, so we just check if it's negative.
+            
+            printf("Checking for dealer blackjack...\n");
+            if ((getCardValue(dealerHand[0]) + getCardValue(dealerHand[1])) == 21) {
+                printf("The dealer had blackjack and you won the insurance bet!\n");
+                *chipCount += sideBet;
             }
-            dealerCount += getCardValue(dealerHand[*dealerCards-1]);
-            if (*dealerCount > 21 && dealerAces > 0) {
-                dealerCount -= 10;
-                dealerAces--;
+            else {
+                printf("The dealer did not have blackjack and you lost the insurance bet.\n");
+                *chipCount -= sideBet;
             }
-            printf("Dealer drew: \n");
-            printf("  _____  \n");
-            printf(" |     | \n");
-            printf("   %s  \n", dealerHand[*dealerCards-1]);
-            printf(" |_____|\n");
-            printf("\nDealer's Total: %d\n", dealerCount);
-            printf("====================================================================\n");
-            }
+        }
+        else {
+            return;
+        }
+    }
+    
+    return;
 }
 
 /**
@@ -158,7 +220,7 @@ int playBlackjack (int *chipCount, int playerBet) {
             deckIndex++;
         }
     }
-    deckshuffle(cardDeck,52);
+    deckshuffle(cardDeck, 52);
     
     char* playerHand[10];
     int playerCount = 0;
@@ -190,10 +252,26 @@ int playBlackjack (int *chipCount, int playerBet) {
         dealerCards++;
         dealerCount += getCardValue(dealerHand[i]);
     }
+    
+    dealerHand[1] = "A d";
+
 
     printPlayerCards(playerCards, playerHand);
     printf("\n");
     printf("Player's Total: %d\n", playerCount);
+
+    printf("====================================================================\n");
+    dealerCountHiddenCard += getCardValue(dealerHand[1]);
+    printf("Dealer's Hand: \n");
+    printDealersCards(dealerCards, dealerHand, 1);
+    printf("\n");
+    printf("Dealer's Total: %d\n", dealerCountHiddenCard);
+    printf("====================================================================\n");
+    
+    
+    insurance(dealerHand, playerBet, chipCount); // Insurance will modify the chip count based on the side bet.
+    //printf("\nIt's your turn!\n\nDo you want to HIT or STAND? ");
+    
     if (playerCount == 21) {
         printf("\nBlackjack!\n\n");
         printf("Checking for dealer Blackjack...\n\n");
@@ -216,15 +294,6 @@ int playBlackjack (int *chipCount, int playerBet) {
             return 0;
         }
     }
-
-    printf("====================================================================\n");
-    dealerCountHiddenCard += getCardValue(dealerHand[1]);
-    printf("Dealer's Hand: \n");
-    printDealersCards(dealerCards, dealerHand, 1);
-    printf("\n");
-    printf("Dealer's Total: %d\n", dealerCountHiddenCard);
-    printf("====================================================================\n");
-    //printf("\nIt's your turn!\n\nDo you want to HIT or STAND? ");
     
     int didDoubleDown = 0;
     if (playerCount == 9 || playerCount == 10 || playerCount == 11) {
