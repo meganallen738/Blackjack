@@ -29,12 +29,32 @@ int getCardValue(char* card) {
     }
     return 0;
 }
-
 /**
- * @brief Draw a random card, return a string pointing to one of the cards in the deck.
+*@brief Shuffle the deck using the Fisher-Yates alrogithm.
+*@param deck An array that points to the card text.
+*@param The number of cards in the deck.
+*/
+void deckshuffle(char *deck[], int size){
+    for (int i = size-1 ; i>0; i--){
+        int j = rand()%(i+1);
+        char *temp=deck[i];
+        deck[i] = deck[j];
+        deck[j]=temp;
+    } 
+}
+/**
+ * @brief Draw the next card from the shuffled deck.
+ * @return A pointer to the drawn card.
 */
 char* drawCard(void) {
-    return cardDeck[rand() % 52];
+    if (cardCount>=52){
+        deckshuffle(cardDeck,52);
+        cardCount=0;
+    }
+    char* card=cardDeck[cardCount];
+    cardCount++;
+    return card;
+    
 }
 
 /**
@@ -201,7 +221,53 @@ void insurance(char* dealerHand[], int playerBet, int* chipCount) {
     
     return;
 }
-
+/**
+ * @brief Handle the insurance side-bet logic
+ * @param dealerHand An array of length 2 with the dealers cards
+ * @param playerBet The amount that the player originally bet on the hand.
+ * @param chipCount The number of chips that the player has. Will be modified.
+*/
+void insurance(char* dealerHand[], int playerBet, int* chipCount) {
+    if (dealerHand[1][0] == 'A') {
+        // If the visible dealer card is an ace, open an insurance side-bet.
+        int sideBet = 0;
+        char doSideBet;
+        printf("Would you like to place an insurance side-bet? (y/N): ");
+        scanf(" %c", &doSideBet);
+        if (doSideBet == 'y' || doSideBet == 'Y') {
+            do {
+                printf("How much do you want to bet? ");
+                scanf(" %d", &sideBet);
+                if (sideBet < 0) {
+                    printf("Amount must be positive!\n");
+                }
+                else if (sideBet > *chipCount-playerBet) {
+                    printf("You don't have enough chips for that bet!\n");
+                    sideBet = -1;
+                }
+                else if (sideBet > playerBet/2) {
+                    printf("You can bet at most half of your original wager (%d)!\n", playerBet);
+                    sideBet = -1;
+                }
+            } while (sideBet < 0); // sideBet is also set to -1 when invalid, so we just check if it's negative.
+            
+            printf("Checking for dealer blackjack...\n");
+            if ((getCardValue(dealerHand[0]) + getCardValue(dealerHand[1])) == 21) {
+                printf("You won the insurance bet!\n");
+                *chipCount += sideBet;
+            }
+            else {
+                printf("You lost the insurance bet.\n");
+                *chipCount -= sideBet;
+            }
+        }
+        else {
+            return;
+        }
+    }
+    
+    return;
+}
 /**
  * @brief Play a hand of blackjack, updating the chip count based on the bet.
  * @param chipCount A pointer to the variable which holds how many chips the player has.
@@ -210,7 +276,7 @@ void insurance(char* dealerHand[], int playerBet, int* chipCount) {
 int playBlackjack (int *chipCount, int playerBet) {
     // Initialize the random number generator for unique games.
     int deckIndex = 0;
-    int cardCount=0;
+    cardCount=0;
     // Generate the deck.
     for (int suit = 0; suit < 4; suit++) {
         for (int card = 0; card < 13; card++) {
@@ -296,7 +362,7 @@ int playBlackjack (int *chipCount, int playerBet) {
     }
     
     int didDoubleDown = 0;
-    if (playerCount == 9 || playerCount == 10 || playerCount == 11) {
+    if ((playerCount == 9 || playerCount == 10 || playerCount == 11) &&(playerBet*2)<=*chipCount) {
         char doubleDownChoice = 'y';
         printf("On this hand you should double down!\n\nDo you want to double your bet and receive one more card! (Y/N): ");
         scanf(" %c", &doubleDownChoice);
@@ -478,6 +544,11 @@ int main (void) {
 
         // Pass a pointer to the chip count so that it can be modified from the main function.
         playBlackjack(&chipCount, playerBet);
+        //Free memory for all 52 cards.
+        for (int i=0 ; i<52; i++){
+            free(cardDeck[i]);
+            cardDeck[i]=NULL;
+        }
         if (chipCount > 0) {
             printf("Do you want to play again (Y/N)? ");
             scanf(" %c", &playAgain);
