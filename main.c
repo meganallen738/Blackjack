@@ -30,7 +30,7 @@ int getCardValue(char* card) {
     return 0;
 }
 /**
-*@brief Shuffle the deck using the Fisher-Yates alrogithm.
+*@brief Our B-Level work! Shuffle the deck using the Fisher-Yates algorithm.
 *@param deck An array that points to the card text.
 *@param The number of cards in the deck.
 */
@@ -281,9 +281,17 @@ int playBlackjack (int *chipCount, int playerBet) {
     // Deal 2 cards to dealer.
     for (int i = 0; i < 2; i++) {
         dealerHand[dealerCards] = drawCard();
+        if (dealerHand[dealerCards][0] == 'A') dealerAces++;
         dealerCards++;
         dealerCount += getCardValue(dealerHand[i]);
+        
     }
+    
+    if (dealerCount > 21 && dealerAces > 0) {
+        dealerCount -= 10;
+        dealerAces--;
+    }
+    
     
     printPlayerCards(playerCards, playerHand);
     printf("\n");
