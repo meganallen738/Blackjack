@@ -1,0 +1,4 @@
+Games played: 2
+Wins: 2
+Losses: 0
+Remaining Chips: 33
