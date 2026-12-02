@@ -8,11 +8,19 @@
 // LINK https://www.geeksforgeeks.org/c/sleep-function-in-c/
 #ifdef _WIN32
 #include <windows.h>
-#define SLEEP_MS(ms) Sleep(ms)
+#define SLEEP_MS(ms) do { \
+        fflush(stdout); \
+        Sleep(ms); \
+    } while (false);
+    
 #else
 #include <unistd.h>
-#define SLEEP_MS(ms) usleep((ms) * 1000)
+#define SLEEP_MS(ms) do { \
+        fflush(stdout); \
+        usleep((ms) * 1000); \
+    } while (false);
 #endif
+    
 
 /**
  * @brief Clears the terminal screen, removes scrollback history and moves the
@@ -208,14 +216,12 @@ void dealerTurnLogic(
             (*dealerAces)--;
         }
         printf("                      Dealer will draw... \n");
-        fflush(stdout);
-        Sleep(1000);
+        SLEEP_MS(1000);
         clearTerminal();
         printDealersCards(
             *dealerCards, dealerHand, 0, *dealerCount, dealerCountHiddenCard
         );
-        fflush(stdout);
-        Sleep(1000);
+        SLEEP_MS(1000);
     }
 }
 
@@ -286,26 +292,22 @@ int determineWinner(
     if (dealerCount > 21) {
         (*chipCount) += playerBet;
         (*wins) += 1;
-        fflush(stdout);
         SLEEP_MS(1000);
         printf("\nDealer Busts!\n\nYou Win!\n\n");
         printf("Chip Count: %d\n\n", *chipCount);
     } else if (dealerCount > playerCount) {
         (*chipCount) -= playerBet;
         (*losses) += 1;
-        fflush(stdout);
         SLEEP_MS(1000);
         printf("\nDealer Wins!\n\nYou Lose!\n\n");
         printf("Chip Count: %d\n\n", *chipCount);
     } else if (playerCount > dealerCount) {
         (*chipCount) += playerBet;
         (*wins) += 1;
-        fflush(stdout);
         SLEEP_MS(1000);
         printf("\nYou Win!\n\n");
         printf("Chip Count: %d\n\n", *chipCount);
     } else {
-        fflush(stdout);
         SLEEP_MS(1000);
         printf("\nPush, no winner!\n\n");
         printf("Chip Count: %d\n\n", *chipCount);
@@ -423,14 +425,11 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
     ); // Insurance will modify the chip count based on the side bet.
 
     if (playerCount == 21) {
-        fflush(stdout);
         SLEEP_MS(2000);
         clearTerminal();
         printf("\nYou have Blackjack!\n\n");
-        fflush(stdout);
         SLEEP_MS(2000);
         printf("Checking for dealer Blackjack...\n\n");
-        fflush(stdout);
         SLEEP_MS(2000);
         clearTerminal();
         printDealersCards(
@@ -441,13 +440,11 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
         if (dealerCount != 21) {
             (*chipCount) += playerBet;
             wins += 1;
-            fflush(stdout);
             SLEEP_MS(1000);
             printf("\nYou Win!\n\n");
             printf("Chip Count: %d\n\n", *chipCount);
             return 0;
         } else if (dealerCount < 21) {
-            fflush(stdout);
             SLEEP_MS(1000);
             printf("\nPush. Better Luck Next time.\n\n");
             printf("Chip Count: %d\n\n", *chipCount);
@@ -477,7 +474,6 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
                 dealerCards, dealerHand, 1, dealerCount, dealerCountHiddenCard
             );
             printPlayerCards(playerCards, playerHand, playerCount);
-            fflush(stdout);
             SLEEP_MS(2000);
         } else {
             printf("\nIt's your turn!\n\nDo you want to HIT or STAND? ");
@@ -510,8 +506,7 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
         clearTerminal();
         printf("\n");
         printf("Drawing card...\n\n");
-        fflush(stdout);
-        Sleep(1000);
+        SLEEP_MS(1000);
         printDealersCards(
             dealerCards, dealerHand, 1, dealerCount, dealerCountHiddenCard
         );
@@ -520,7 +515,6 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
         if (playerCount > 21) {
             (*chipCount) -= playerBet;
             losses += 1;
-            fflush(stdout);
             SLEEP_MS(1000);
             printf("\nBUST!\n\nDealer Wins. Better luck next time.\n\n");
             printf("Chip Count: %d\n\n", *chipCount);
@@ -531,13 +525,11 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
                 "It's the dealer's turn now.\n\nRevealing their hidden "
                 "card...\n\n"
             );
-            fflush(stdout);
             SLEEP_MS(1000);
             printDealersCards(
                 dealerCards, dealerHand, 0, dealerCount, dealerCountHiddenCard
             );
             printPlayerCards(playerCards, playerHand, playerCount);
-            fflush(stdout);
             SLEEP_MS(1000);
             dealerTurnLogic(
                 &dealerCount, dealerHand, &dealerAces, &dealerCards, 0
@@ -558,13 +550,11 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
             "\nIt's the dealer's turn now.\n\nRevealing their hidden "
             "card...\n\n"
         );
-        fflush(stdout);
         SLEEP_MS(1000);
         printDealersCards(
             dealerCards, dealerHand, 0, dealerCount, dealerCountHiddenCard
         );
         printPlayerCards(playerCards, playerHand, playerCount);
-        fflush(stdout);
         SLEEP_MS(1000);
         dealerTurnLogic(&dealerCount, dealerHand, &dealerAces, &dealerCards, 0);
         if (dealerCards > 2) {
@@ -648,7 +638,6 @@ int main(void) {
         clearTerminal();
         printf("\n");
         printf("Dealing your hand now. Good Luck!");
-        fflush(stdout);
         SLEEP_MS(2000);
 
         // Pass a pointer to the chip count so that it can be modified from the
