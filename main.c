@@ -323,7 +323,7 @@ void updateScorecard(int* gamesPlayed, int* wins, int* losses) {
     int careerLosses = 0;
     int careerGamesPlayed = 0;
 
-    FILE* file = fopen("scorecard.txt", "r");
+    FILE* file = fopen("scorecard.txt", "a+");
     if (file == NULL) {
         printf("Error, could not open file.\n");
         return;
@@ -526,13 +526,17 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
             printf("Chip Count: %d\n\n", *chipCount);
             break;
         } else if (playerCount == 21) {
+            clearTerminal();
             printf("\n21!\n\n");
+            fflush(stdout);
+            SLEEP_MS(1000);
             printf(
                 "It's the dealer's turn now.\n\nRevealing their hidden "
                 "card...\n\n"
             );
             fflush(stdout);
             SLEEP_MS(1000);
+            clearTerminal();
             printDealersCards(
                 dealerCards, dealerHand, 0, dealerCount, dealerCountHiddenCard
             );
