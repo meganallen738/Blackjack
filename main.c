@@ -524,7 +524,7 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
 
         if (playerCount > 21) {
             (*chipCount) -= playerBet;
-            losses += 1;
+            (*losses) += 1;
             SLEEP_MS(1000);
             printf("\nBUST!\n\nDealer Wins. Better luck next time.\n\n");
             printf("Chip Count: %d\n\n", *chipCount);
@@ -543,7 +543,6 @@ int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
             printDealersCards(
                 dealerCards, dealerHand, 0, dealerCount, dealerCountHiddenCard
             );
-            printPlayerCards(playerCards, playerHand, playerCount);
             SLEEP_MS(1000);
             dealerTurnLogic(
                 &dealerCount, dealerHand, &dealerAces, &dealerCards, 0
