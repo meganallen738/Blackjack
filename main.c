@@ -8,19 +8,20 @@
 // LINK https://www.geeksforgeeks.org/c/sleep-function-in-c/
 #ifdef _WIN32
 #include <windows.h>
-#define SLEEP_MS(ms) do { \
-        fflush(stdout); \
-        Sleep(ms); \
+#define SLEEP_MS(ms)                                                           \
+    do {                                                                       \
+        fflush(stdout);                                                        \
+        Sleep(ms);                                                             \
     } while (false);
-    
+
 #else
 #include <unistd.h>
-#define SLEEP_MS(ms) do { \
-        fflush(stdout); \
-        usleep((ms) * 1000); \
+#define SLEEP_MS(ms)                                                           \
+    do {                                                                       \
+        fflush(stdout);                                                        \
+        usleep((ms) * 1000);                                                   \
     } while (false);
 #endif
-    
 
 /**
  * @brief Clears the terminal screen, removes scrollback history and moves the
@@ -86,7 +87,7 @@ char* drawCard(void) {
  * @brief Print the player's cards
  * @param playerCards The number of cards in the player's hand
  * @param playerHand An array of the player's cards
- * @param playerCount
+ * @param playerCount The total value of the player's cards
  */
 void printPlayerCards(int playerCards, char* playerHand[], int playerCount) {
     printf("Player's Hand: \n");
@@ -118,8 +119,9 @@ void printPlayerCards(int playerCards, char* playerHand[], int playerCount) {
  * @param dealerCards The number of cards that the dealer has.
  * @param dealerHand An array of the dealer's cards.
  * @param hideFirstCard Whether or not to hide the first card.
- * @param dealerCount
- * @param dealerCountHiddenCard
+ * @param dealerCount Total value of the dealer's cards when all cards are shown
+ * @param dealerCountHiddenCard Total value of the dealer's cards when the first
+ * card is hidden
  */
 void printDealersCards(
     int dealerCards, char* dealerHand[], int hideFirstCard, int dealerCount,
@@ -198,7 +200,8 @@ void doubleDown(
  * be modified.
  * @param dealerCards A pointer to the number of cards in the dealer's hand.
  * Will be modified.
- * @param dealerCountHiddenCard
+ * @param dealerCountHiddenCard Total value of the dealer's cards when the first
+ * card is hidden
  */
 void dealerTurnLogic(
     int* dealerCount, char* dealerHand[], int* dealerAces, int* dealerCards,
@@ -314,10 +317,15 @@ int determineWinner(
     }
 }
 /**
- * @brief
- * @param gamesPlayed
- * @param wins
- * @param losses
+ * @brief Updates the persistent scorecard file with cumulative game statistics
+ *
+ * Reads existing career states from "scorecard.txt" (creating the file if it
+ * doesn't exist), adds the current session's stats to the totals, and
+ * overwrites the file with the updated figures.
+ * @param gamesPlayed Pointer to the number of games played in the current
+ * session
+ * @param wins Pointer to the number of wins in the current session
+ * @param losses Pointer to the number of losses in the current session
  */
 
 void updateScorecard(int* gamesPlayed, int* wins, int* losses) {
@@ -357,8 +365,10 @@ void updateScorecard(int* gamesPlayed, int* wins, int* losses) {
  * @param chipCount A pointer to the variable which holds how many chips the
  * player has.
  * @param playerBet The number of chips that the player is betting.
- * @param wins
- * @param losses
+ * @param wins A pointer to the number of wins in the current session. Will be
+ * modified.
+ * @param losses A pointer to the number of losses in the current session. Will
+ * be modified.
  */
 int playBlackjack(int* chipCount, int playerBet, int* wins, int* losses) {
     // Initialize the random number generator for unique games.
