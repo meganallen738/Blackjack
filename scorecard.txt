@@ -1,3 +1,4 @@
-Wins: 2
-Losses: 2
-Games Played: 5
+-----Player Stats-----
+Wins: 3
+Losses: 8
+Games Played: 13

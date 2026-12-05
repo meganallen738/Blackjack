@@ -336,7 +336,7 @@ void initializeScorecard(void) {
         printf("Error creating scorecard.\n");
         return;
     }
-
+    fprintf(file, "-----Player Stats-----\n");
     fprintf(file, "Wins: 0\n");
     fprintf(file, "Losses: 0\n");
     fprintf(file, "Games Played: 0\n");
@@ -383,6 +383,7 @@ void updateScorecard(int* gamesPlayed, int* wins, int* losses) {
 
     file = fopen("scorecard.txt", "w");
     if (file != NULL) {
+        fprintf(file, "-----Player Stats-----\n");
         fprintf(file, "Wins: %d\n", careerWins);
         fprintf(file, "Losses: %d\n", careerLosses);
         fprintf(file, "Games Played: %d\n", careerGamesPlayed);
