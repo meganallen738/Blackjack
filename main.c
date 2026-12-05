@@ -316,11 +316,38 @@ int determineWinner(
         printf("Chip Count: %d\n\n", *chipCount);
     }
 }
+
 /**
- * @brief Updates the persistent scorecard file with cumulative game statistics
+ * @brief Creates a scorecard file to hold cumulative game statistics if file
+ * does not yet exist.
+ */
+
+void initializeScorecard(void) {
+    FILE* file = fopen("scorecard.txt", "r");
+
+    if (file != NULL) {
+        fclose(file);
+        return;
+    }
+
+    file = fopen("scorecard.txt", "w");
+
+    if (file == NULL) {
+        printf("Error creating scorecard.\n");
+        return;
+    }
+
+    fprintf(file, "Wins: 0\n");
+    fprintf(file, "Losses: 0\n");
+    fprintf(file, "Games Played: 0\n");
+
+    fclose(file);
+}
+/**
+ * @brief Updates scorecard file with cumulative game statistics
  *
- * Reads existing career states from "scorecard.txt" (creating the file if it
- * doesn't exist), adds the current session's stats to the totals, and
+ * Reads existing career states from "scorecard.txt",
+ * adds the current session's stats to the totals, and
  * overwrites the file with the updated figures.
  * @param gamesPlayed Pointer to the number of games played in the current
  * session
@@ -333,19 +360,22 @@ void updateScorecard(int* gamesPlayed, int* wins, int* losses) {
     int careerLosses = 0;
     int careerGamesPlayed = 0;
 
-    FILE* file = fopen("scorecard.txt", "a+");
+    FILE* file = fopen("scorecard.txt", "r");
     if (file == NULL) {
         printf("Error, could not open file.\n");
         return;
     }
 
-    char line[256];
-    while (fgets(line, sizeof(line), file)) {
-        sscanf(line, "Wins: %d", &careerWins);
-        sscanf(line, "Losses: %d", &careerLosses);
-        sscanf(line, "Games Played: %d", &careerGamesPlayed);
+    if (file != NULL) {
+
+        char line[256];
+        while (fgets(line, sizeof(line), file)) {
+            sscanf(line, "Wins: %d", &careerWins);
+            sscanf(line, "Losses: %d", &careerLosses);
+            sscanf(line, "Games Played: %d", &careerGamesPlayed);
+        }
+        fclose(file);
     }
-    fclose(file);
 
     careerWins += (*wins);
     careerLosses += (*losses);
@@ -588,6 +618,7 @@ int main(void) {
     int wins = 0;
     int losses = 0;
     srand(time(NULL));
+    initializeScorecard();
 
 // Set console output to UTF-8 so Unicode characters (♠ ♥ ♦ ♣) display correctly
 // LINK
