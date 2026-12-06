@@ -355,7 +355,7 @@ void initializeScorecard(void) {
  * @param losses Pointer to the number of losses in the current session
  */
 
-void updateScorecard(int* gamesPlayed, int* wins, int* losses) {
+void updateScorecard(int gamesPlayed, int wins, int losses) {
     int careerWins = 0;
     int careerLosses = 0;
     int careerGamesPlayed = 0;
@@ -377,9 +377,9 @@ void updateScorecard(int* gamesPlayed, int* wins, int* losses) {
         fclose(file);
     }
 
-    careerWins += (*wins);
-    careerLosses += (*losses);
-    careerGamesPlayed += (*gamesPlayed);
+    careerWins += (wins);
+    careerLosses += (losses);
+    careerGamesPlayed += (gamesPlayed);
 
     file = fopen("scorecard.txt", "w");
     if (file != NULL) {
@@ -706,7 +706,7 @@ int main(void) {
             printf("Total wins: %d\n\n", wins);
             printf("Total losses: %d\n\n", losses);
             printf("Games played: %d\n\n", gamesPlayed);
-            updateScorecard(&gamesPlayed, &wins, &losses);
+            updateScorecard(gamesPlayed, wins, losses);
             break;
         }
     } while (playAgain == 'Y' || playAgain == 'y');
@@ -717,7 +717,7 @@ int main(void) {
         printf("Total wins: %d\n\n", wins);
         printf("Total losses: %d\n\n", losses);
         printf("Games played: %d\n\n", gamesPlayed);
-        updateScorecard(&gamesPlayed, &wins, &losses);
+        updateScorecard(gamesPlayed, wins, losses);
     }
 
     return 0;
