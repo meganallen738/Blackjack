@@ -5,6 +5,7 @@
 
 // Cross-platform macro for pausing execution for a specified
 // number of milliseconds.
+// B-Level work!!
 // LINK https://www.geeksforgeeks.org/c/sleep-function-in-c/
 #ifdef _WIN32
 #include <windows.h>
@@ -26,6 +27,8 @@
 /**
  * @brief Clears the terminal screen, removes scrollback history and moves the
  * cursor to the top-left corner using ANSI escape sequences
+ *
+ * B-Level work!!
  *
  * LINK https://gist.github.com/fnky/458719343aabd01cfb17a3a4f7296797
  */
@@ -349,10 +352,10 @@ void initializeScorecard(void) {
  * Reads existing career states from "scorecard.txt",
  * adds the current session's stats to the totals, and
  * overwrites the file with the updated figures.
- * @param gamesPlayed Pointer to the number of games played in the current
+ * @param gamesPlayed The number of games played in the current
  * session
- * @param wins Pointer to the number of wins in the current session
- * @param losses Pointer to the number of losses in the current session
+ * @param wins The number of wins in the current session
+ * @param losses The number of losses in the current session
  */
 
 void updateScorecard(int gamesPlayed, int wins, int losses) {
